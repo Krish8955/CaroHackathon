@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.title}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type=file] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 20px;
+            border: 2px dashed #e1e5e9;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .file-upload-label:hover {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .file-upload-label.dragover {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #e1e5e9;
+        }
+
+        .preview-item img,
+        .preview-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255,0,0,0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .uploaded-files {
+            margin-top: 15px;
+        }
+
+        .uploaded-file {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .uploaded-file .file-info {
+            flex: 1;
+        }
+
+        .uploaded-file .file-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .uploaded-file .file-url {
+            font-size: 0.9rem;
+            color: #666;
+            word-break: break-all;
+        }
+
+        .uploaded-file .remove-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e1e5e9;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📹 Upload Product</h1>
+            <p>Create engaging video listings for your products</p>
+        </div>
+
+        <div class="form-container">
+            <div id="alerts"></div>
+
+            <form id="uploadForm">
+                <!-- Video Upload -->
+                <div class="form-group">
+                    <label for="videoFile">Product Video *</label>
+                    <div class="file-upload">
+                        <input type="file" id="videoFile" accept="video/*" required>
+                        <label for="videoFile" class="file-upload-label" id="videoLabel">
+                            <div class="upload-icon">🎥</div>
+                            <div class="upload-text">Click to upload video</div>
+                            <div class="upload-hint">Max 20MB • MP4, AVI, MOV, WMV</div>
+                        </label>
+                    </div>
+                    <div class="progress-bar" id="videoProgress" style="display: none;">
+                        <div class="progress-fill" id="videoProgressFill"></div>
+                    </div>
+                    <div id="videoPreview" class="preview-container"></div>
+                    <div id="uploadedVideo" class="uploaded-files"></div>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="form-group">
+                    <label for="imageFiles">Product Images</label>
+                    <div class="file-upload">
+                        <input type="file" id="imageFiles" accept="image/*" multiple>
+                        <label for="imageFiles" class="file-upload-label" id="imageLabel">
+                            <div class="upload-icon">📷</div>
+                            <div class="upload-text">Click to upload images</div>
+                            <div class="upload-hint">Max 5MB each • JPG, PNG, GIF</div>
+                        </label>
+                    </div>
+                    <div class="progress-bar" id="imageProgress" style="display: none;">
+                        <div class="progress-fill" id="imageProgressFill"></div>
+                    </div>
+                    <div id="imagePreview" class="preview-container"></div>
+                    <div id="uploadedImages" class="uploaded-files"></div>
+                </div>
+
+                <!-- Product Details -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productName">Product Name *</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Price (USD) *</label>
+                        <input type="number" id="productPrice" min="0" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" placeholder="Describe your product..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productTags">Tags</label>
+                        <input type="text" id="productTags" placeholder="electronics, gadgets, tech">
+                    </div>
+                    <div class="form-group">
+                        <label for="productCCID">CCID</label>
+                        <input type="text" id="productCCID" placeholder="Product identifier">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="productStock">Stock Quantity *</label>
+                    <input type="number" id="productStock" min="1" required>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    🚀 Create Listing
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let uploadedVideoUrl = '';
+        let uploadedImageUrls = [];
+
+        // File upload handlers
+        document.getElementById('videoFile').addEventListener('change', handleVideoUpload);
+        document.getElementById('imageFiles').addEventListener('change', handleImageUpload);
+
+        // Drag and drop handlers
+        setupDragAndDrop('videoLabel', 'videoFile');
+        setupDragAndDrop('imageLabel', 'imageFiles');
+
+        function setupDragAndDrop(labelId, inputId) {
+            const label = document.getElementById(labelId);
+            const input = document.getElementById(inputId);
+
+            label.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                label.classList.add('dragover');
+            });
+
+            label.addEventListener('dragleave', () => {
+                label.classList.remove('dragover');
+            });
+
+            label.addEventListener('drop', (e) => {
+                e.preventDefault();
+                label.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (inputId === 'videoFile') {
+                    input.files = files;
+                    handleVideoUpload();
+                } else {
+                    input.files = files;
+                    handleImageUpload();
+                }
+            });
+        }
+
+        async function handleVideoUpload() {
+            const file = document.getElementById('videoFile').files[0];
+            if (!file) return;
+
+            // Show preview
+            showVideoPreview(file);
+
+            // Upload file
+            const formData = new FormData();
+            formData.append('video', file);
+
+            try {
+                showProgress('videoProgress', 'videoProgressFill');
+                
+                const response = await fetch('/upload/video', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Upload failed');
+
+                const result = await response.json();
+                uploadedVideoUrl = result.video_url;
+                
+                showUploadedFile('uploadedVideo', result.video_url, 'Video uploaded successfully!');
+                hideProgress('videoProgress');
+                showAlert('Video uploaded successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error uploading video:', error);
+                hideProgress('videoProgress');
+                showAlert('Failed to upload video: ' + error.message, 'error');
+            }
+        }
+
+        async function handleImageUpload() {
+            const files = document.getElementById('imageFiles').files;
+            if (!files.length) return;
+
+            for (let file of files) {
+                // Show preview
+                showImagePreview(file);
+
+                // Upload file
+                const formData = new FormData();
+                formData.append('image', file);
+
+                try {
+                    showProgress('imageProgress', 'imageProgressFill');
+                    
+                    const response = await fetch('/upload/image', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) throw new Error('Upload failed');
+
+                    const result = await response.json();
+                    uploadedImageUrls.push(result.image_url);
+                    
+                    showUploadedFile('uploadedImages', result.image_url, 'Image uploaded successfully!');
+                    hideProgress('imageProgress');
+                    showAlert('Image uploaded successfully!', 'success');
+                    
+                } catch (error) {
+                    console.error('Error uploading image:', error);
+                    hideProgress('imageProgress');
+                    showAlert('Failed to upload image: ' + error.message, 'error');
+                }
+            }
+        }
+
+        function showVideoPreview(file) {
+            const preview = document.getElementById('videoPreview');
+            preview.innerHTML = `
+                <div class="preview-item">
+                    <video controls>
+                        <source src="${URL.createObjectURL(file)}" type="${file.type}">
+                    </video>
+                    <button type="button" class="remove-btn" onclick="removePreview('videoPreview')">×</button>
+                </div>
+            `;
+        }
+
+        function showImagePreview(file) {
+            const preview = document.getElementById('imagePreview');
+            const previewItem = document.createElement('div');
+            previewItem.className = 'preview-item';
+            previewItem.innerHTML = `
+                <img src="${URL.createObjectURL(file)}" alt="Preview">
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>
+            `;
+            preview.appendChild(previewItem);
+        }
+
+        function showUploadedFile(containerId, url, message) {
+            const container = document.getElementById(containerId);
+            const fileItem = document.createElement('div');
+            fileItem.className = 'uploaded-file';
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <div class="file-name">${message}</div>
+                    <div class="file-url">${url}</div>
+                </div>
+                <button type="button" class="remove-btn" onclick="removeUploadedFile('${containerId}', '${url}')">Remove</button>
+            `;
+            container.appendChild(fileItem);
+        }
+
+        function removePreview(containerId) {
+            document.getElementById(containerId).innerHTML = '';
+            document.getElementById(containerId === 'videoPreview' ? 'videoFile' : 'imageFiles').value = '';
+        }
+
+        function removeUploadedFile(containerId, url) {
+            const container = document.getElementById(containerId);
+            const items = container.querySelectorAll('.uploaded-file');
+            items.forEach(item => {
+                if (item.querySelector('.file-url').textContent === url) {
+                    item.remove();
+                    if (containerId === 'uploadedVideo') {
+                        uploadedVideoUrl = '';
+                    } else {
+                        uploadedImageUrls = uploadedImageUrls.filter(u => u !== url);
+                    }
+                }
+            });
+        }
+
+        function showProgress(progressId, fillId) {
+            document.getElementById(progressId).style.display = 'block';
+            document.getElementById(fillId).style.width = '0%';
+            
+            // Simulate progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 30;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                }
+                document.getElementById(fillId).style.width = progress + '%';
+            }, 200);
+        }
+
+        function hideProgress(progressId) {
+            document.getElementById(progressId).style.display = 'none';
+        }
+
+        function showAlert(message, type) {
+            const alerts = document.getElementById('alerts');
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            alerts.appendChild(alert);
+            
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!uploadedVideoUrl) {
+                showAlert('Please upload a video first', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating Listing...';
+
+            try {
+                const listingData = {
+                    name: document.getElementById('productName').value,
+                    description: document.getElementById('productDescription').value,
+                    video_url: uploadedVideoUrl,
+                    images: JSON.stringify(uploadedImageUrls),
+                    ccid: document.getElementById('productCCID').value,
+                    tags: document.getElementById('productTags').value,
+                    price_cents: Math.round(parseFloat(document.getElementById('productPrice').value) * 100),
+                    stock_qty: parseInt(document.getElementById('productStock').value)
+                };
+
+                const response = await fetch('/ldp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer demo-token'
+                    },
+                    body: JSON.stringify(listingData)
+                });
+
+                if (!response.ok) throw new Error('Failed to create listing');
+
+                const result = await response.json();
+                showAlert('Listing created successfully!', 'success');
+                
+                // Reset form
+                document.getElementById('uploadForm').reset();
+                document.getElementById('videoPreview').innerHTML = '';
+                document.getElementById('imagePreview').innerHTML = '';
+                document.getElementById('uploadedVideo').innerHTML = '';
+                document.getElementById('uploadedImages').innerHTML = '';
+                uploadedVideoUrl = '';
+                uploadedImageUrls = [];
+
+            } catch (error) {
+                console.error('Error creating listing:', error);
+                showAlert('Failed to create listing: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🚀 Create Listing';
+            }
+        });
+    </script>
+</body>
+</html> 
